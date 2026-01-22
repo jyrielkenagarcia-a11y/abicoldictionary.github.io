@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bicol Dictionary Search</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      input,
+      button {
+        padding: 10px;
+        margin: 5px;
+      }
+      #result {
+        margin-top: 20px;
+        padding: 10px;
+        border: 1px solid #ccc;
+        background-color: #f9f9f9;
+      }
+      .definition {
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+      .example {
+        font-style: italic;
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Bicol Dictionary Search</h1>
+    <p>
+      Enter an English word to get its definition in Tagalog, Bikol translation,
+      English meaning, and an example sentence.
+    </p>
+    <input type="text" id="searchWord" placeholder="e.g., thank you" />
+    <button onclick="searchWord()">Search</button>
+    <div id="result"></div>
+    <img
+      src="https://th.bing.com/th/id/OIP.b3nR4Vfw9CwHGSW400ACpgHaE8?w=268&h=180&c=7&r=0&o=7&pid=1.7&rm=3"
+      width="360"
+      height="360"
+    />
+
+    <script>
+      const dictionary = {
+        good: {
+          tagalog_definition: "Mabuti",
+          bikol_translation: "Marhay",
+          english_meaning: "tanga",
+          example_sentence:
+            "Marhay na aldaw saindong gabos. (Good day to you all.)",
+        },
+        eat: {
+          tagalog_definition: "kumain",
+          bikol_translation: "kakan",
+          english_meaning: "eating foods",
+          example_sentence: "gusto mo na magkakan? (Do you want to eat now?)",
+        },
+        walk: {
+          tagalog_definition: "lakad",
+          bikol_translation: "lakaw",
+          english_meaning:
+            "to advance or travel on foot at a moderate speed or pace;",
+          example_sentence:
+            "lakaw kita pasiring simbahan. (let's walk towards the church.)",
+        },
+        drink: {
+          tagalog_definition: "inom",
+          bikol_translation: "inum",
+          english_meaning: "take (a liquid) into the mouth and swallow",
+          example_sentence: "inom dakol na tubig. (Drink a lot of water.)",
+        },
+        love: {
+          tagalog_definition: "mahal",
+          bikol_translation: "padangat",
+          english_meaning: "a great interest and pleasure in something",
+          example_sentence: "padangat taka  (I love you.)",
+        },
+        angry: {
+          tagalog_definition: "galit",
+          bikol_translation: "anggot",
+          english_meaning:
+            "feeling or showing strong annoyance, displeasure, or hostility full of anger",
+          example_sentence:
+            "Dai ka na maanggot sakuya, pakiulay. (Please don't be angry at me anymore.)",
+        },
+        house: {
+          tagalog_definition: "bahay",
+          bikol_translation: "harong",
+          english_meaning:
+            "a building for human habitation, especially one that is lived in by a family or small group of people",
+          example_sentence:
+            "malinig ang saindang harong. (Their house is clean.)",
+        },
+        child: {
+          tagalog_definition: "bata/anak",
+          bikol_translation: "aki",
+          english_meaning:
+            "a young human being below the age of puberty or below the legal age of majority",
+          example_sentence:
+            "mabuot na aki si jyriel. (Jyriel is a good child.)",
+        },
+        "go home": {
+          tagalog_definition: "uwi",
+          bikol_translation: "uli",
+          english_meaning:
+            "it refers to the action of leaving a place to return to one's house or residence",
+          example_sentence:
+            "amay siyang nag uli  gikan sa opisina. (He went home early from the office.)",
+        },
+        clean: {
+          tagalog_definition: "malinis",
+          bikol_translation: "malinis",
+          english_meaning: "free from dirt, marks, or mess",
+          example_sentence: "An kusina malinis. (The kitchen is clean.)",
+        },
+        small: {
+          tagalog_definition: "maliit",
+          bikol_translation: "sadit",
+          english_meaning: "a long curved fruit with a yellow skin",
+          example_sentence: "Gusto ko ng saging. (I like bananas.)",
+        },
+        region: {
+          tagalog_definition: "rehiyon",
+          bikol_translation: "probinsya",
+          english_meaning: "an area or division, especially part of a country",
+          example_sentence: "Bicol ay isang probinsya. (Bicol is a region.)",
+        },
+        hungry: {
+          tagalog_definition: "nagugutom",
+          bikol_translation: "gutom",
+          english_meaning: "hunger or the state of being hungry",
+          example_sentence:
+            "Nagugutom an mga trabahador. (The workers are already hungry.)",
+        },
+        delicious: {
+          tagalog_definition: "masiram",
+          bikol_translation: "masarap",
+          english_meaning: "highly pleasant to the taste",
+          example_sentence:
+            "Nasisiraman ako sa luto mo na Bicol Express (I enjoyed what you cooked, Bicol Express.)",
+        },
+        wear: {
+          tagalog_definition: "suot",
+          bikol_translation: "sulot",
+          english_meaning:
+            "have on one's body or a part of one's body as clothing",
+          example_sentence:
+            "Isulot mo ang saimong jacket ta malipot ( Wear your jacket because it is already cold.)",
+        },
+        cold: {
+          tagalog_definition: "malamig",
+          bikol_translation: "malipot",
+          english_meaning: "of or at a low or relatively low temperature",
+          example_sentence:
+            "malipot an paros ngunyan na banggi ( the wind is cold tonight.)",
+        },
+        hot: {
+          tagalog_definition: "mainit",
+          bikol_translation: "mainit",
+          english_meaning:
+            "having a high degree of heat or a high temperature.",
+          example_sentence:
+            "mainit an panahon sa luwas ( the weather is hot outside.)",
+        },
+        question: {
+          tagalog_definition: "tanong",
+          bikol_translation: "hapot",
+          english_meaning:
+            "a sentence worded or expressed so as to elicit information.",
+          example_sentence:
+            "may hapot ako dapit sa leksyon ( I have a question about the lesson.)",
+        },
+        answer: {
+          tagalog_definition: "sagot",
+          bikol_translation: "answer",
+          english_meaning:
+            "something spoken or written in reply especially to a question.",
+          example_sentence:
+            "Itao mo na an saimong simbag ( give me your answer now.)",
+        },
+        today: {
+          tagalog_definition: "ngayon",
+          bikol_translation: "ngunyan",
+          english_meaning: "on or in the course of this present day.",
+          example_sentence: "gibuhon mo na ini ngunyan ( Do this now.)",
+        },
+        when: {
+          tagalog_definition: "kailan",
+          bikol_translation: "kasuarin",
+          english_meaning: "at a former and usually less prosperous time.",
+          example_sentence:
+            "kasuarin ka giraray maigdi? (when woll you come here again? )",
+        },
+        "how much": {
+          tagalog_definition: "magkano",
+          bikol_translation: "gurano",
+          english_meaning: "what amount or price..",
+          example_sentence:
+            "gurano an kilo kang saimong bagas (how much is a kilo of your rice.)",
+        },
+        parents: {
+          tagalog_definition: "magulang",
+          bikol_translation: "magurang",
+          english_meaning: "a father or mother..",
+          example_sentence:
+            "magtubod ka pirmi sa saimong magurang ( Always obey your parents.)",
+        },
+        sibling: {
+          tagalog_definition: "kapatid",
+          bikol_translation: "tugang",
+          english_meaning:
+            "each of two or more children or offspring having one or both parents in common.",
+          example_sentence: "Pito kaming magturugang ( We are seven siblings.)",
+        },
+        relative: {
+          tagalog_definition: "kamag-anak",
+          bikol_translation: "kamag-anak",
+          english_meaning: " a member of your family.",
+          example_sentence:
+            "dakol kaming kamag-anak sa Albay ( We have many relatives in Albay.)",
+        },
+        friend: {
+          tagalog_definition: "kaibigan",
+          bikol_translation: "amigo",
+          english_meaning:
+            "a person whom one knows and with whom one has a bond of mutual affection.",
+          example_sentence:
+            "Amigo ko siya puon kan aki pa kami ( He has been my friend since we were kids.)",
+        },
+        spouse: {
+          tagalog_definition: "asawa",
+          bikol_translation: "agom",
+          english_meaning:
+            "a husband or wife, considered in relation to their partner.",
+          example_sentence:
+            "Nagtatrabaho an saiyang agom sa Manila ( Her spouse is working in Manila.)",
+        },
+        child: {
+          tagalog_definition: "anak",
+          bikol_translation: "aki",
+          english_meaning: "a young human being below the age of puberty.",
+          example_sentence:
+            "Solo siyang aki kan mga Cruz ( He is the only child of the Cruz's family.)",
+        },
+        grandfather: {
+          tagalog_definition: "lolo",
+          bikol_translation: "lolo",
+          english_meaning: "the father of one's father or mother.",
+          example_sentence:
+            "Nagistorya si Lolo dapit sa guerra (Lolo is telling stories about the war.)",
+        },
+        grandmother: {
+          tagalog_definition: "lola",
+          bikol_translation: "lola",
+          english_meaning: "the mother of one's father or mother.",
+          example_sentence:
+            "maogmahon si Lola kang nag-abot kami. ( Lola is very happy when we arrive.)",
+        },
+        kind: {
+          tagalog_definition: "mabait",
+          bikol_translation: "mabuot",
+          english_meaning: "generous, helpful, and caring about other people.",
+          example_sentence:
+            "mabuot na marhay an satuyang silhig ( Our neighbor is very kind.)",
+        },
+        brave: {
+          tagalog_definition: "matapang",
+          bikol_translation: "maisog",
+          english_meaning: "ready to face and endure danger or pain",
+          example_sentence:
+            "Maisog an saindang ataman na ikos ( Their cat is very brave.)",
+        },
+        shy: {
+          tagalog_definition: "hiya",
+          bikol_translation: "supog",
+          english_meaning:
+            "being reserved or having or showing nervousness or timidity.",
+          example_sentence:
+            "Nasusupog siyang magkanta sa atubangan. ( She is shy to sing in front)",
+        },
+        happy: {
+          tagalog_definition: "masaya",
+          bikol_translation: "maogma",
+          english_meaning: "feeling or showing pleasure or contentment.",
+          example_sentence:
+            "Maogma an pamilya pagiribahan. ( The family is happy when they are together.)",
+        },
+        sad: {
+          tagalog_definition: "malungkot",
+          bikol_translation: "mamundo",
+          english_meaning: "feeling or showing sorrow, unhappy",
+          example_sentence:
+            "Mamundo siya ta nagadan an saiyang ido. ( He was sad because his dog was died.)",
+        },
+        rain: {
+          tagalog_definition: "ulan",
+          bikol_translation: "uran",
+          english_meaning:
+            "moisture condensed from the atmosphere that falls visibly.",
+          example_sentence:
+            "Makusog an uran sa luwas ( The rain is strong outside)",
+        },
+        typhoon: {
+          tagalog_definition: "bagyo",
+          bikol_translation: "bagyo",
+          english_meaning: "a tropical storm in the region.",
+          example_sentence:
+            "May pabatid na may maabot na bagyo. ( There is announcement that a typhoon is coming.)",
+        },
+        mountain: {
+          tagalog_definition: "bundok",
+          bikol_translation: "bukid",
+          english_meaning:
+            "a large natural elevation of the earth's surface rising abruptly.",
+          example_sentence:
+            "Halangkaw an bukid kan Isarog ( Mount Isarog is high.)",
+        },
+        forest: {
+          tagalog_definition: "gubat",
+          bikol_translation: "kadlagan",
+          english_meaning: "a large area covered chiefly.",
+          example_sentence:
+            "Maalumahad sa laog kan kadlagan. ( It is humid inside the forest.)",
+        },
+        sea: {
+          tagalog_definition: "dalampasigan",
+          bikol_translation: "dagat",
+          english_meaning:
+            "the expanse of salt water that covers most of the earth's surface and surrounds its landmasses.",
+          example_sentence:
+            "Maaskad an tubig sa dagat ( The water in the sea si salty.)",
+        },
+        river: {
+          tagalog_definition: "ilog",
+          bikol_translation: "salog",
+          english_meaning:
+            "a large natural stream of water flowing in a channel to the sea.",
+          example_sentence:
+            "Nagkakarigos an mga aki sa salog. ( The children are swimming in the river.)",
+        },
+        wind: {
+          tagalog_definition: "hangin",
+          bikol_translation: "paros",
+          english_meaning: "the perceptible natural movement of the air.",
+          example_sentence:
+            "Presko an paros digdi sa pampang ( The wind is fresh here at the shore.)",
+        },
+        moon: {
+          tagalog_definition: "buwan",
+          bikol_translation: "bulan",
+          english_meaning: "natural satellite of the earth.",
+          example_sentence:
+            "Maliwanag an bulan ngunyan na banggi. ( The moon is bright tonight.)",
+        },
+        star: {
+          tagalog_definition: "bituin",
+          bikol_translation: "bituon",
+          english_meaning:
+            "a fixed luminous point in the night sky which is a large.",
+          example_sentence:
+            "Dakol na bituon pagbabanggi. ( There are many stars at night.)",
+        },
+        sky: {
+          tagalog_definition: "langit",
+          bikol_translation: "langit",
+          english_meaning:
+            "region of the atmosphere and outer space seen from the earth.",
+          example_sentence: "Kulay asul an langit. ( The sky is color blue.)",
+        },
+        heavy: {
+          tagalog_definition: "mabigat",
+          bikol_translation: "magabat",
+          english_meaning: "of great weight; difficult to lift or move..",
+          example_sentence:
+            "Magabat an dara mo na sako. ( The sack you are carrying is heavy.)",
+        },
+        fish: {
+          tagalog_definition: "isda",
+          bikol_translation: "sira",
+          english_meaning: "a limbless cold-blooded vertebrate animal.",
+          example_sentence:
+            "Labas pa an sira na binakal ko. ( The fish I bought is still fresh.)",
+        },
+        sourness: {
+          tagalog_definition: "asim",
+          bikol_translation: "alsom",
+          english_meaning: "having an acid taste like lemon or vinegar.",
+          example_sentence:
+            "grabe an alsom kan lemonsito. ( The sourness of the calamnsi is intense.)",
+        },
+        bitterness: {
+          tagalog_definition: "pait",
+          bikol_translation: "mapait",
+          english_meaning: "sharpness of taste; lack of sweetness.",
+          example_sentence:
+            "mapaiton an niluto ni mama na ampalaya. ( Mama's cooked ampalaya was bitter.)",
+        },
+        tree: {
+          tagalog_definition: "puno",
+          bikol_translation: "kahoy",
+          english_meaning: "a woody perennial plant.",
+          example_sentence:
+            "dakula na an itinanom mi na kahoy. ( The tree we planted is already big.)",
+        },
+        dust: {
+          tagalog_definition: "alikabok",
+          bikol_translation: "alpog",
+          english_meaning: "fine, dry powder consisting of tiny particles.",
+          example_sentence:
+            "maalpog an tinampo pag mainit. ( The road is dusty when it's hot.)",
+        },
+        mud: {
+          tagalog_definition: "putik",
+          bikol_translation: "laboy",
+          english_meaning:
+            "a slimy sticky mixture of solid material with a liquid and especially water.",
+          example_sentence:
+            "nalaboyan an sakuyang sapatos. ( My shoes got muddy.)",
+        },
+        town: {
+          tagalog_definition: "bayan",
+          bikol_translation: "banwaan",
+          english_meaning: "an urban area that has a name, defined boundaries.",
+          example_sentence:
+            "mauli kami sa satuyang banwaan sa sunod na semana. ( We are going back to our town next week.)",
+        },
+        there: {
+          tagalog_definition: "doon",
+          bikol_translation: "duman",
+          english_meaning: "in, at, or to that place or position.",
+          example_sentence:
+            "duman kita magtiripon sa plaza. ( Let's gather there at the plaza.)",
+        },
+        breakfast: {
+          tagalog_definition: "almusal",
+          bikol_translation: "pamahawan",
+          english_meaning: "a meal eaten in the morning, the first of the day.",
+          example_sentence:
+            "ano an satuyang pamahawan ngunyan na aga? ( What is our breakfast this morning.)",
+        },
+        lunch: {
+          tagalog_definition: "tanghalian",
+          bikol_translation: "pangudto",
+          english_meaning: "a meal eaten in the middle of the day.",
+          example_sentence:
+            "nagluto si Nanay nin sira para sa pangudto. ( Mother cooked fish for our lunch.)",
+        },
+        dinner: {
+          tagalog_definition: "hapunan",
+          bikol_translation: "pamanggihan",
+          english_meaning:
+            "the main meal of the day, taken either around midday or in the evening.",
+          example_sentence:
+            "amay kaming nagkakan nin pamanggihan. ( We ate dinner early.)",
+        },
+        chili: {
+          tagalog_definition: "sili",
+          bikol_translation: "sili",
+          english_meaning: "a small hot-tasting pod of a variety of capsicum.",
+          example_sentence:
+            "maharang an sili na tiglaag sa laing. ( The chili put in the Laing is spicy.)",
+        },
+        bird: {
+          tagalog_definition: "ibon",
+          bikol_translation: "gamgam",
+          english_meaning:
+            "a warm-blooded egg-laying vertebrate distinguished by the possession of feathers.",
+          example_sentence:
+            "naglulupad an mga gamgam sa kakahuyan. ( The birds are flying in the trees.)",
+        },
+        rice: {
+          tagalog_definition: "bigas",
+          bikol_translation: "bagas",
+          english_meaning:
+            "a swamp grass which is widely cultivated as a source of food.",
+          example_sentence:
+            "pira an kilo kan bagas ngunyan?. ( How much is a kilo of rice?)",
+        },
+        scorched: {
+          tagalog_definition: "tutong",
+          bikol_translation: "tutong",
+          english_meaning: "burned by flames or heat.",
+          example_sentence:
+            "gusto ko an tutong na basta malutong. ( I like scorched rice as long as it's crispy.)",
+        },
+        "coconut grater": {
+          tagalog_definition: "pangkayod",
+          bikol_translation: "kudkudan",
+          english_meaning:
+            " white flesh from a coconut shell to make coconut milk. ",
+          example_sentence:
+            "hanapi an kudkudan sa kusina. ( Look for the grater in the kitchen.)",
+        },
+        kitchen: {
+          tagalog_definition: "kusina",
+          bikol_translation: "kusina",
+          english_meaning:
+            " a room or area for food preparation, cooking, and cleaning.",
+          example_sentence:
+            "mahigoson si ate sa kusina. (My older sister is hardworking in the kitchen.)",
+        },
+        plate: {
+          tagalog_definition: "pinggan",
+          bikol_translation: "plato",
+          english_meaning: "a flat dish, typically circular.",
+          example_sentence:
+            "hugasan mo na an mga plato. ( Wash the plates now.)",
+        },
+        fork: {
+          tagalog_definition: "tinidor",
+          bikol_translation: "tinidor",
+          english_meaning:
+            "a n implement with two or more prongs used for lifting food to the mouth.",
+          example_sentence:
+            "mayong tinidor sa lamesa. ( There is no fork on the table.)",
+        },
+        spoon: {
+          tagalog_definition: "kutsara",
+          bikol_translation: "kutsara",
+          english_meaning: " an implement consisting of a small, shallow oval.",
+          example_sentence:
+            "gamiton mo an kutsara sa pag higop ning sabaw ( Use the spoon to sip the soup.)",
+        },
+        snack: {
+          tagalog_definition: "merienda",
+          bikol_translation: "mirindalan",
+          english_meaning: " a light meal or snack.",
+          example_sentence:
+            "maogma an mirindalan pag may ibos. ( Snack time is happy when there is suman.)",
+        },
+        body: {
+          tagalog_definition: "katawan",
+          bikol_translation: "hawak",
+          english_meaning: " the physical structure of a person or an animal.",
+          example_sentence: "malusog an saiyang hawak. ( His body is healthy.)",
+        },
+        head: {
+          tagalog_definition: "ulo",
+          bikol_translation: "payo",
+          english_meaning: " the upper part of the human body.",
+          example_sentence:
+            "makulog an payo ko dahil sa init. ( My head hurts because of the heat.)",
+        },
+        face: {
+          tagalog_definition: "mukha",
+          bikol_translation: "lalawgon",
+          english_meaning:
+            " the front part of a person's head from the forehead to the chin.",
+          example_sentence:
+            "maaliwalas an saiyang lalawgon. ( Her face looks bright..)",
+        },
+        ear: {
+          tagalog_definition: "tenga",
+          bikol_translation: "talinga",
+          english_meaning: " the organ of hearing and balance in humans.",
+          example_sentence:
+            "makulog an sakuyang pandangog. ( My ear is hurting.)",
+        },
+        smell: {
+          tagalog_definition: "amoy",
+          bikol_translation: "parong",
+          english_meaning: " the faculty or power of perceiving odors.",
+          example_sentence:
+            "mapungas an saiyang parong. ( She has a high-bridged nose.)",
+        },
+        mouth: {
+          tagalog_definition: "bibig",
+          bikol_translation: "nguso",
+          english_meaning: " the opening in the lower part of the human face.",
+          example_sentence:
+            "mapula an saiyang nguso maski mayong lipstick. ( Her lips are red even without lipstick.)",
+        },
+        teeth: {
+          tagalog_definition: "ngipin",
+          bikol_translation: "ngipon",
+          english_meaning:
+            " each of a set of hard, bony enamel-coated structures in the jaws.",
+          example_sentence:
+            "maputi an saiyang mga ngipon. ( His teeth are white.)",
+        },
+        tongue: {
+          tagalog_definition: "dila",
+          bikol_translation: "dila",
+          english_meaning: " the fleshy muscular organ in the mouth.",
+          example_sentence:
+            "iluwas mo an saimong dila. ( Stick out your tongue.)",
+        },
+        neck: {
+          tagalog_definition: "leeg",
+          bikol_translation: "liog",
+          english_meaning:
+            "the part of a person's or animal's body connecting the head to the rest of the body.",
+          example_sentence:
+            "Isulot mo an kwintas sa saimong liog. ( Wear the necklace on your neck.)",
+        },
+        shoulder: {
+          tagalog_definition: "balikat",
+          bikol_translation: "abaga",
+          english_meaning: "the upper joint of the human arm.",
+          example_sentence:
+            "magabat an pasan niya sa abaga. ( What he is carrying on his shoulder is heavy.)",
+        },
+        arm: {
+          tagalog_definition: "braso",
+          bikol_translation: "takyag",
+          english_meaning: "each of the two upper limbs of the human body.",
+          example_sentence:
+            "makusog an takyag kan boksingero. ( The boxer's arm is strong.)",
+        },
+        hand: {
+          tagalog_definition: "kamay",
+          bikol_translation: "kamot",
+          english_meaning: "the end part of a person's arm beyond the wrist.",
+          example_sentence:
+            "hugasan mo an saimong kamot bago magkakan. ( Wash your hands before eating.)",
+        },
+        finger: {
+          tagalog_definition: "daliri",
+          bikol_translation: "muro",
+          english_meaning:
+            "each of the four slender jointed parts attached to either hand.",
+          example_sentence:
+            "malalaba an mga muro niya. ( Her fingers are long.)",
+        },
+        nail: {
+          tagalog_definition: "kuko",
+          bikol_translation: "kuko",
+          english_meaning: "a small metal spike with a broadened flat head.",
+          example_sentence:
+            "limpyo an saiyang mga kuko. ( Her nails are clean.)",
+        },
+        back: {
+          tagalog_definition: "likod",
+          bikol_translation: "likod",
+          english_meaning:
+            "the rear surface of the human body from the shoulders to the hips.",
+          example_sentence:
+            "nabari an saiyang likod sa trabaho. ( His back got sterained from work.)",
+        },
+        leg: {
+          tagalog_definition: "binti",
+          bikol_translation: "paa",
+          english_meaning:
+            "each of the limbs on which a person or animal walks and stands.",
+          example_sentence:
+            "halaba an paa kan paradalagan. ( The runner has long legs.)",
+        },
+        foot: {
+          tagalog_definition: "paa",
+          bikol_translation: "bitis",
+          english_meaning: "the lower extremity of the leg below the ankle.",
+          example_sentence: "madunot an sakuyang bitis. ( My feet are tired.)",
+        },
+        wound: {
+          tagalog_definition: "sugat",
+          bikol_translation: "lugad",
+          english_meaning:
+            "an injury to living tissue caused by a cut, blow, or other impact.",
+          example_sentence: "hugasan mo an saimong lugad. ( Wash your wound.)",
+        },
+        sick: {
+          tagalog_definition: "sakit",
+          bikol_translation: "helang",
+          english_meaning: "affected by physical or mental illness.",
+          example_sentence:
+            "grabe an helang kan sakuyang lolo. ( My grandfather illness is serious.)",
+        },
+        male: {
+          tagalog_definition: "lalaki",
+          bikol_translation: "lalaki",
+          english_meaning:
+            "of or denoting the sex that produces small, typically motile gametes.",
+          example_sentence:
+            "maisog na lalaki si tatay. ( My father is a brave man.)",
+        },
+        female: {
+          tagalog_definition: "babae",
+          bikol_translation: "babayi",
+          english_meaning:
+            "the sex of an organism that is typically capable of producing eggs (ova) or bearing offspring.",
+          example_sentence:
+            "Maalaga na babayi an saiyang ina. ( His mother is caring woman.)",
+        },
+        strength: {
+          tagalog_definition: "lakas",
+          bikol_translation: "makusog",
+          english_meaning: "the quality or state of being physically strong.",
+          example_sentence:
+            "Mayo na siyang kusog maglakaw. ( He no longer thas thr strength to walk.)",
+        },
+        run: {
+          tagalog_definition: "takbo",
+          bikol_translation: "dalagan",
+          english_meaning: "move at a speed faster than a walk.",
+          example_sentence:
+            "Madalagan kita saaga sa plaza. ( We will run tommorow at the plaza)",
+        },
+        jump: {
+          tagalog_definition: "talon",
+          bikol_translation: "lukso",
+          english_meaning:
+            "push oneself off a surface and into the air by using the muscles in one's legs and feet.",
+          example_sentence:
+            "Malusko an aki sa katre. ( The child will jump on the bed.)",
+        },
+        sit: {
+          tagalog_definition: "upo",
+          bikol_translation: "tukaw",
+          english_meaning: "be or remain in a particular position or state. .",
+          example_sentence:
+            "magtukaw ka muna digdi sa silya. ( Sit here first on the chair.)",
+        },
+        stand: {
+          tagalog_definition: "tayo",
+          bikol_translation: "tindog",
+          english_meaning: "have or maintain an upright position.",
+          example_sentence:
+            "matindog kita gabos para sa kanta. ( We will all stand for the song.)",
+        },
+        "lay down": {
+          tagalog_definition: "higa",
+          bikol_translation: "higda",
+          english_meaning: "put something down .",
+          example_sentence:
+            "Gusto ko mag higda ta pagal na ako. ( I want to lay down because I am tired.)",
+        },
+        bath: {
+          tagalog_definition: "ligo",
+          bikol_translation: "karigos",
+          english_meaning: "a washing or soaking .",
+          example_sentence:
+            "magkarigos ka na ta mauran sa luwas. ( Take a bath now because it is raining outside.)",
+        },
+        broom: {
+          tagalog_definition: "walis",
+          bikol_translation: "sigid",
+          english_meaning: "a long-handled brush of bristles or twigs .",
+          example_sentence:
+            "magpadagos ka sa pagsigid kan natad. ( Continue sweeping in the yard.)",
+        },
+        clean: {
+          tagalog_definition: "linis",
+          bikol_translation: "malinig",
+          english_meaning: "free from dirt, marks, or stains.",
+          example_sentence: "linigan mo an saimong kwarto. ( Clean your room.)",
+        },
+        open: {
+          tagalog_definition: "bukas",
+          bikol_translation: "bukas",
+          english_meaning:
+            "allowing access, passage, or a view through an empty space .",
+          example_sentence:
+            "bukasan mo an pinto para sa bisita. ( Open the door for the visitor.)",
+        },
+        close: {
+          tagalog_definition: "sara",
+          bikol_translation: "sarado",
+          english_meaning: "a short distance away or apart in space or time. .",
+          example_sentence:
+            "isarado mo an bintana ta malipot. ( Close the window because it is cold.)",
+        },
+        buy: {
+          tagalog_definition: "bili",
+          bikol_translation: "bakal",
+          english_meaning: "obtain in exchange for payment.",
+          example_sentence:
+            "magbakal ka nin tinapay sa tindahan. ( Buy some bread at the store.)",
+        },
+        give: {
+          tagalog_definition: "bigay",
+          bikol_translation: "itao",
+          english_meaning: "freely transfer the possession of   .",
+          example_sentence:
+            "itao mo ini sa saimong tugang. ( Give this to your sibling.)",
+        },
+        huryy: {
+          tagalog_definition: "dali",
+          bikol_translation: "darasiga",
+          english_meaning: "move or act with great haste.",
+          example_sentence:
+            "darasiga man, mahuhuri na kita! ( Hurry up, we're going to be late.)",
+        },
+        wait: {
+          tagalog_definition: "hintay",
+          bikol_translation: "halat",
+          english_meaning:
+            "stay where one is or delay action until a particular time.",
+          example_sentence:
+            "maghalat ka sana digdi sagkod na mag-abot ako. ( Juat wait here until I arrive.)",
+        },
+        pull: {
+          tagalog_definition: "hila",
+          bikol_translation: "guyod",
+          english_meaning:
+            "exert force on (someone or something) so as to cause movement toward oneself.",
+          example_sentence:
+            "guyodon mo an damulag pasiring sa uma ( Pull the carabao towards the farm.)",
+        },
+        push: {
+          tagalog_definition: "tulak",
+          bikol_translation: "tulod",
+          english_meaning:
+            "exert force on (someone or something), typically with one's hand.",
+          example_sentence:
+            "itulak ta an lunadan ta nag-istak ( Let's push the vehicle because it's stuck.)",
+        },
+        climb: {
+          tagalog_definition: "akyat",
+          bikol_translation: "sakat",
+          english_meaning: "go or come up ",
+          example_sentence:
+            "isakat mo an mga gamit sa itaas. ( Bring the things up to the second floor.)",
+        },
+        goodbye: {
+          tagalog_definition: "paalam",
+          bikol_translation: "paaram",
+          english_meaning:
+            "used to express good wishes when parting or at the end of a conversation.",
+          example_sentence:
+            "magpaaram ka muna bago ka maghali. ( Say goodbye first before you leave.)",
+        },
+        hair: {
+          tagalog_definition: "buhok",
+          bikol_translation: "buok",
+          english_meaning:
+            "ive or hand over (something) sin exchange for money. .",
+          example_sentence:
+            "halababaon an saiyang maitom na buhok ( Her hair is very black and long.)",
+        },
+        future: {
+          tagalog_definition: "kinabukasan",
+          bikol_translation: "kinaagahan",
+          english_meaning:
+            "a period of time following the moment of speaking or writing; time regarded as still to come. .",
+          example_sentence:
+            "Kinaagahan, bumalik siya para maghagad ning tawad ( The next morning, he/she returned to ask for forgiveness.)",
+        },
+        storm: {
+          tagalog_definition: "unos",
+          bikol_translation: "kikilat",
+          english_meaning:
+            "a violent disturbance of the atmosphere with strong winds and usually rain, thunder, lightning, or snow .",
+          example_sentence:
+            "mauran tsaka makidlat ang panahon ngunyan ( The weather is rainy and gloomy today.)",
+        },
+        all: {
+          tagalog_definition: "lahat",
+          bikol_translation: "gabos",
+          english_meaning:
+            "used to refer to the whole quantity or extent of a particular group or thing.",
+          example_sentence:
+            "gabos kami mairiba sa swimming (Everyone will go swimming.)",
+        },
+        light: {
+          tagalog_definition: "liwanag",
+          bikol_translation: "siga",
+          english_meaning: "something that makes things visible.",
+          example_sentence:
+            "siga kan bulan nagdadara nin gabos (The moonlight brings everything.)",
+        },
+        dream: {
+          tagalog_definition: "panaginip",
+          bikol_translation: "pangarap",
+          english_meaning:
+            "a series of thoughts during sleep or hopes for the future.",
+          example_sentence:
+            "may pangarap ako sa buhay (I have a dream in life.)",
+        },
+        kindred: {
+          tagalog_definition: "kauri",
+          bikol_translation: "kaano-ano",
+          english_meaning: "one's family and relations.",
+          example_sentence: "Kaano-ano sa puso (Kindred spirits.)",
+        },
+        legacy: {
+          tagalog_definition: "pamana",
+          bikol_translation: "erensya",
+          english_meaning: "something left or handed down by a predecessor.",
+          example_sentence: "Erensya nin pagkamoot (Legacy of love.)",
+        },
+        miracle: {
+          tagalog_definition: "himala",
+          bikol_translation: "milagro",
+          english_meaning:
+            "a surprising and welcome event that is not explicable by natural or scientific laws.",
+          example_sentence: "Milagro nin buhay (Miracle of life.)",
+        },
+        nurture: {
+          tagalog_definition: "alagaan",
+          bikol_translation: "atamanon",
+          english_meaning:
+            "care for and protect (someone or something) while they are growing.",
+          example_sentence: "Atamanon an puso (Nurture the heart.)",
+        },
+        oasis: {
+          tagalog_definition: "lugar na may tubig sa disyerto",
+          bikol_translation: "pahingaloan",
+          english_meaning:
+            "a pleasant or peaceful area or period in the midst of a difficult, busy, or unpleasant situation.",
+          example_sentence: "Pahingaloan sa buhay (Oasis in life.)",
+        },
+        passion: {
+          tagalog_definition: "silakbo",
+          bikol_translation: "kaigtingan",
+          english_meaning: "strong and barely controllable emotion.",
+          example_sentence: "Kaigtingan nin puso (Passion of the heart.)",
+        },
+        quietude: {
+          tagalog_definition: "katahimikan",
+          bikol_translation: "kalmadong lugar",
+          english_meaning: "a state of stillness, calmness, and quiet.",
+          example_sentence: "Kalmadong lugar sa isip (Quietude in the mind.)",
+        },
+        radiant: {
+          tagalog_definition: "nagniningning",
+          bikol_translation: "makintab",
+          english_meaning: "emitting light; shining or glowing brightly.",
+          example_sentence: "Makintab na pagkamoot (Radiant love.)",
+        },
+        serenity: {
+          tagalog_definition: "katahimikan",
+          bikol_translation: "katoninongan",
+          english_meaning: "the state of being calm, peaceful, and untroubled.",
+          example_sentence: "Katoninongan nin isip (Serenity of mind.)",
+        },
+        treasure: {
+          tagalog_definition: "kayamanan",
+          bikol_translation: "yaman",
+          english_meaning:
+            "a quantity of precious metals, gems, or other valuable objects.",
+          example_sentence: "Yaman nin puso (Treasure of the heart.)",
+        },
+        unison: {
+          tagalog_definition: "pagkakaisa",
+          bikol_translation: "sararong pagtubod",
+          english_meaning:
+            "simultaneous performance of action or utterance of speech.",
+          example_sentence: "Sararong pagtubod sa pagkamoot (Unison in love.)",
+        },
+        vibrant: {
+          tagalog_definition: "buhay na buhay",
+          bikol_translation: "maogma",
+          english_meaning: "full of energy and enthusiasm.",
+          example_sentence: "Maogma na puso (Vibrant heart.)",
+        },
+        wholesome: {
+          tagalog_definition: "nakapagpapalusog",
+          bikol_translation: "marhay",
+          english_meaning:
+            "conducive to or suggestive of good health and physical well-being.",
+          example_sentence: "Marhay na pagkamoot (Wholesome love.)",
+        },
+        yearning: {
+          tagalog_definition: "pananabik",
+          bikol_translation: "hilingon",
+          english_meaning: "a feeling of intense longing for something.",
+          example_sentence: "Hilingon an puso (Yearning of the heart.)",
+        },
+        zeal: {
+          tagalog_definition: "sigasig",
+          bikol_translation: "kaigtingan",
+          english_meaning:
+            "great energy or enthusiasm in pursuit of a cause or objective.",
+          example_sentence: "Kaigtingan sa pagkamoot (Zeal in love.)",
+        },
+        abide: {
+          tagalog_definition: "manatili",
+          bikol_translation: "magdanay",
+          english_meaning:
+            "accept or act in accordance with (a rule, decision, or recommendation).",
+          example_sentence: "Magdanay sa pagkamoot (Abide in love.)",
+        },
+        blossom: {
+          tagalog_definition: "mamukadkad",
+          bikol_translation: "bumurak",
+          english_meaning: "produce or yield flowers.",
+          example_sentence: "Bumurak an pagkamoot (Blossom of love.)",
+        },
+        captivate: {
+          tagalog_definition: "bihagin",
+          bikol_translation: "dakopon",
+          english_meaning:
+            "attract and hold the interest and attention of; charm.",
+          example_sentence: "Dakopon an puso (Captivate the heart.)",
+        },
+        delight: {
+          tagalog_definition: "kagalakan",
+          bikol_translation: "kaogmahan",
+          english_meaning: "great pleasure.",
+          example_sentence: "Kaogmahan sa puso (Delight in the heart.)",
+        },
+        elixir: {
+          tagalog_definition: "eliksir",
+          bikol_translation: "bulong",
+          english_meaning: "a magical or medicinal potion.",
+          example_sentence: "Bulong sa puso (Elixir for the heart.)",
+        },
+        memory: {
+          tagalog_definition: "alaala",
+          bikol_translation: "girumdom",
+          english_meaning:
+            "something remembered from the past; a recollection.",
+          example_sentence:
+            "Mahalagang girumdom an satuyang pag-iriba (Our togetherness is a precious memory.)",
+        },
+        sacrifice: {
+          tagalog_definition: "sakripisyo",
+          bikol_translation: "atang",
+          english_meaning:
+            "an act of giving up something valued for the sake of something else more important.",
+          example_sentence:
+            "Dakulang atang an saiyang ginibo para sa pamilya (He made a great sacrifice for his family.)",
+        },
+        truth: {
+          tagalog_definition: "katotohanan",
+          bikol_translation: "katotoohan",
+          english_meaning: "the actual state of a matter; fact.",
+          example_sentence:
+            "An katotoohan an magpapatalingkas sa sato (The truth will set us free.)",
+        },
+        destiny: {
+          tagalog_definition: "tadhana",
+          bikol_translation: "kapalaran",
+          english_meaning:
+            "the events that will necessarily happen to a particular person or thing in the future.",
+          example_sentence:
+            "Kapalaran ta na magkasama (It is our destiny to be together.)",
+        },
+        forgiveness: {
+          tagalog_definition: "kapatawaran",
+          bikol_translation: "pagpatawad",
+          english_meaning: "the act of forgiving; willingness to forgive.",
+          example_sentence:
+            "Maghagad nin pagpatawad kun ika nagkasala (Ask for forgiveness if you have sinned.)",
+        },
+        wisdom: {
+          tagalog_definition: "karunungan",
+          bikol_translation: "kadunongan",
+          english_meaning:
+            "the quality of having experience, knowledge, and good judgment.",
+          example_sentence:
+            "An kadunongan mas mahalaga pa sa pirak (Wisdom is more valuable than silver.)",
+        },
+        silence: {
+          tagalog_definition: "katahimikan",
+          bikol_translation: "katoninongan",
+          english_meaning: "the state of not speaking; absence of noise.",
+          example_sentence:
+            "Sa katoninongan, duman ta madadangog an tunay na boses (In silence, we can hear the true voice.)",
+        },
+        patience: {
+          tagalog_definition: "pasensya",
+          bikol_translation: "pasensya",
+          english_meaning:
+            "the capacity to accept or tolerate delay, trouble, or suffering without getting angry or upset.",
+          example_sentence:
+            "Kaipuhan an pasensya sa pag-abot kan satuyang mga pangarap (Patience is needed to achieve our dreams.)",
+        },
+        courage: {
+          tagalog_definition: "tapang",
+          bikol_translation: "kusog",
+          english_meaning:
+            "the ability to do something that frightens one; bravery.",
+          example_sentence:
+            "Kaipuhan ta an kusog para atubangon an kinaban (We need courage to face the world.)",
+        },
+        freedom: {
+          tagalog_definition: "kalayaan",
+          bikol_translation: "katalingkasan",
+          english_meaning:
+            "the power or right to act, speak, or think as one wants without hindrance.",
+          example_sentence:
+            "An katalingkasan sarong mahalagang regalo (Freedom is a precious gift.)",
+        },
+        peace: {
+          tagalog_definition: "kapayapaan",
+          bikol_translation: "katoninongan",
+          english_meaning: "freedom from disturbance; tranquility.",
+          example_sentence:
+            "Hanapon an katoninongan sa laog kan puso (Seek peace within your heart.)",
+        },
+        faith: {
+          tagalog_definition: "pananampalataya",
+          bikol_translation: "pagtubod",
+          english_meaning:
+            "complete trust or confidence in someone or something.",
+          example_sentence:
+            "Magkaigwa nin pagtubod sa Diyos (Have faith in God.)",
+        },
+        compassion: {
+          tagalog_definition: "pagkahabag",
+          bikol_translation: "pagmakulog",
+          english_meaning:
+            "sympathetic pity and concern for the sufferings or misfortunes of others.",
+          example_sentence:
+            "Ipaheras an pagmakulog sa mga nangangaipo (Show compassion to those in need.)",
+        },
+        gratitude: {
+          tagalog_definition: "pasasalamat",
+          bikol_translation: "pagpasalamat",
+          english_meaning:
+            "the quality of being thankful; readiness to show appreciation for and to return kindness.",
+          example_sentence:
+            "Magpahayag nin pagpasalamat sa gabos na biyaya (Express gratitude for all the blessings.)",
+        },
+        humility: {
+          tagalog_definition: "kababaang-loob",
+          bikol_translation: "kababaan nin buot",
+          english_meaning:
+            "the quality of having a modest or low view of one's importance.",
+          example_sentence:
+            "An kababaan nin buot iyo an dalan pasiring sa kadakulaan (Humility is the path to greatness.)",
+        },
+        integrity: {
+          tagalog_definition: "integridad",
+          bikol_translation: "integridad",
+          english_meaning:
+            "the quality of being honest and having strong moral principles; moral uprightness.",
+          example_sentence:
+            "Dapat papagdanayon an integridad sa gabos na oras (Integrity must be maintained at all times.)",
+        },
+        resilience: {
+          tagalog_definition: "tatag",
+          bikol_translation: "tibay",
+          english_meaning:
+            "the capacity to recover quickly from difficulties; toughness.",
+          example_sentence:
+            "An tibay iyo an susi sa paglaban sa buhay (Resilience is the key to fighting in life.)",
+        },
+      };
+
+      function searchWord() {
+        const word = document
+          .getElementById("searchWord")
+          .value.toLowerCase()
+          .trim();
+        const resultDiv = document.getElementById("result");
+        if (dictionary[word]) {
+          const entry = dictionary[word];
+          resultDiv.innerHTML = `
+                    <div class="definition">Tagalog Definition: ${entry.tagalog_definition}</div>
+                    <div class="definition">Bikol Translation: ${entry.bikol_translation}</div>
+                    <div class="definition">English Meaning: ${entry.english_meaning}</div>
+                    <div class="example">Example Sentence: ${entry.example_sentence}</div>
+                `;
+        } else {
+          resultDiv.textContent =
+            "Word not found in dictionary. Try another word or check spelling.";
+        }
+      }
+    </script>
+  </body>
+</html>
